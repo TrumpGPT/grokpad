@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>grokpad.fun</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #000000;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #000000;
+            border-bottom: 1px solid #2f2f2f;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .new-chat-btn {
+            background: #1d9bf0;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .new-chat-btn:hover {
+            background: #1a8cd8;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin: auto 0;
+            padding: 40px 0;
+        }
+
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            color: #8b98a5;
+            margin-bottom: 32px;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .suggestion-card {
+            background: #16181c;
+            border: 1px solid #2f2f2f;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .suggestion-card:hover {
+            background: #1c1f23;
+            border-color: #3f3f3f;
+        }
+
+        .suggestion-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .suggestion-text {
+            font-size: 13px;
+            color: #8b98a5;
+        }
+
+        .messages {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            background: #1d9bf0;
+        }
+
+        .grok-avatar {
+            background: #7856ff;
+        }
+
+        .message-content {
+            flex: 1;
+            padding-top: 4px;
+        }
+
+        .message-text {
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .input-container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 24px 24px;
+        }
+
+        .input-wrapper {
+            background: #16181c;
+            border: 1px solid #2f2f2f;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            transition: border-color 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #1d9bf0;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .chat-input::placeholder {
+            color: #8b98a5;
+        }
+
+        .send-btn {
+            background: #1d9bf0;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: #1a8cd8;
+        }
+
+        .send-btn:disabled {
+            background: #3f3f3f;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 0;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #8b98a5;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                opacity: 0.3;
+            }
+            30% {
+                opacity: 1;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-text">grokpad.fun</div>
+        </div>
+        <div class="header-right">
+            <button class="new-chat-btn" onclick="resetChat()">New Chat</button>
+        </div>
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+        <div class="welcome-section" id="welcomeSection">
+            <div class="welcome-title">Create your new Token with Grokpad</div>
+            <div class="welcome-subtitle">I'm here to help you create the new runner</div>
+            <div class="suggestions">
+                <div class="suggestion-card" onclick="sendSuggestion('What are the latest developments in AI?')">
+                    <div class="suggestion-title">AI Updates</div>
+                    <div class="suggestion-text">Latest developments in AI</div>
+                </div>
+                <div class="suggestion-card" onclick="sendSuggestion('Explain quantum computing simply')">
+                    <div class="suggestion-title">Quantum Computing</div>
+                    <div class="suggestion-text">Simplified explanation</div>
+                </div>
+                <div class="suggestion-card" onclick="sendSuggestion('What is happening in tech today?')">
+                    <div class="suggestion-title">Tech News</div>
+                    <div class="suggestion-text">Current tech trends</div>
+                </div>
+                <div class="suggestion-card" onclick="sendSuggestion('Help me brainstorm ideas')">
+                    <div class="suggestion-title">Brainstorming</div>
+                    <div class="suggestion-text">Creative idea generation</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="messages hidden" id="messages"></div>
+    </div>
+
+    <div class="input-container">
+        <div class="input-wrapper">
+            <input 
+                type="text" 
+                class="chat-input" 
+                id="chatInput" 
+                placeholder="Ask Grok anything..."
+                onkeypress="handleKeyPress(event)"
+            >
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const messages = document.getElementById('messages');
+        const welcomeSection = document.getElementById('welcomeSection');
+        const chatContainer = document.getElementById('chatContainer');
+
+        let conversationStep = 0;
+        let tokenData = {
+            name: '',
+            ticker: '',
+            image: '',
+            links: ''
+        };
+
+        chatInput.addEventListener('input', function() {
+            sendBtn.disabled = this.value.trim() === '';
+        });
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function sendSuggestion(text) {
+            chatInput.value = text;
+            sendBtn.disabled = false;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Hide welcome section
+            welcomeSection.classList.add('hidden');
+            messages.classList.remove('hidden');
+
+            // Add user message
+            addMessage(message, 'user');
+
+            // Clear input
+            chatInput.value = '';
+            sendBtn.disabled = true;
+
+            // Show typing indicator
+            const typingId = addTypingIndicator();
+
+            // Simulate response
+            setTimeout(() => {
+                removeTypingIndicator(typingId);
+                const response = generateResponse(message);
+                addMessage(response, 'grok');
+                conversationStep++;
+            }, 1500 + Math.random() * 1000);
+        }
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${sender}-avatar`;
+            avatar.textContent = sender === 'user' ? 'U' : 'G';
+
+            const content = document.createElement('div');
+            content.className = 'message-content';
+
+            const textDiv = document.createElement('div');
+            textDiv.className = 'message-text';
+            textDiv.textContent = text;
+
+            content.appendChild(textDiv);
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(content);
+
+            messages.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            messageDiv.id = 'typing-indicator';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar grok-avatar';
+            avatar.textContent = 'G';
+
+            const content = document.createElement('div');
+            content.className = 'message-content';
+
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+            content.appendChild(typingDiv);
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(content);
+
+            messages.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            return 'typing-indicator';
+        }
+
+        function removeTypingIndicator(id) {
+            const indicator = document.getElementById(id);
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function generateResponse(message) {
+            switch(conversationStep) {
+                case 0:
+                    // First message - should be about launching token
+                    return "This is what I've been waiting for all day 😎 What's the name of the token?";
+                
+                case 1:
+                    // Second message - token name
+                    tokenData.name = message;
+                    return "Sounds like you're trying to launch the best launchpad in the world! 😂 What's the ticker name?";
+                
+                case 2:
+                    // Third message - ticker
+                    tokenData.ticker = message;
+                    return "Nice. And what will the image for the ticker be?";
+                
+                case 3:
+                    // Fourth message - image upload
+                    tokenData.image = message;
+                    return "Perfect. Format any X, website, or other links you'd like to connect to the token.";
+                
+                case 4:
+                    // Fifth message - links
+                    tokenData.links = message;
+                    return "🚀 GROKPAD Token successfully MINTED! See the details here: https://pump.fun/coin/D9fFP8LQa4NhsMmVrk4VkDXa6VBbQLbDAnzugE3kpump";
+                
+                default:
+                    return "Token launched! Type 'reset' or click 'New Chat' to launch another token.";
+            }
+        }
+
+        function resetChat() {
+            messages.innerHTML = '';
+            messages.classList.add('hidden');
+            welcomeSection.classList.remove('hidden');
+            chatInput.value = '';
+            sendBtn.disabled = true;
+            conversationStep = 0;
+            tokenData = {
+                name: '',
+                ticker: '',
+                image: '',
+                links: ''
+            };
+        }
+    </script>
+</body>
+</html>
